@@ -604,6 +604,7 @@ function initMap2() {
         inputTitle: ' Download your png file: ',
         maxScale: 3,
         position: 'topleft',
+        printControlLabel: '⤵️',
         printControlTitle: 'Capture image',
         title: 'Capture image',
     }).addTo(map);
