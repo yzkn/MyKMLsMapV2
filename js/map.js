@@ -536,6 +536,14 @@ function initMap2() {
         setView: "always"
     }).addTo(map);
 
+    L.easyButton('<img class="icon" src="img/x.svg" title="Share your current location"/>', async function (btn, map) {
+        shareX(await reverseGeocoding(map.getCenter().lat, map.getCenter().lng), map.getCenter().lat, map.getCenter().lng);
+    }).addTo(map);
+
+    L.easyButton('<img class="icon" src="img/fullscreen.svg" title="Full screen"/>', function () {
+        toggleFullScreen();
+    }).addTo(map);
+
     L.Control.betterFileLayer({
         position: 'topleft', // Leaflet control position
         fileSizeLimit: 1024000, // File size limit in kb (default: 1024 kb)
@@ -602,14 +610,6 @@ function initMap2() {
 
     L.easyButton('<img class="icon" src="img/share.svg" title="Share this map (You need to use Chrome for Android.)"/>', function (btn, map) {
         shareImage();
-    }).addTo(map);
-
-    L.easyButton('<img class="icon" src="img/x.svg" title="Share your current location"/>', async function (btn, map) {
-        shareX(await reverseGeocoding(map.getCenter().lat, map.getCenter().lng), map.getCenter().lat, map.getCenter().lng);
-    }).addTo(map);
-
-    L.easyButton('<img class="icon" src="img/fullscreen.svg" title="Full screen"/>', function () {
-        toggleFullScreen();
     }).addTo(map);
 
     map.on('moveend', async function (e) {
