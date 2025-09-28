@@ -536,6 +536,10 @@ function initMap2() {
         setView: "always"
     }).addTo(map);
 
+    L.easyButton('<img class="icon" src="img/share.svg" title="Share this map"/>', async function (btn, map) {
+        shareImage(await reverseGeocoding(map.getCenter().lat, map.getCenter().lng), map.getCenter().lat, map.getCenter().lng);
+    }).addTo(map);
+
     L.easyButton('<img class="icon" src="img/x.svg" title="Share your current location"/>', async function (btn, map) {
         shareX(await reverseGeocoding(map.getCenter().lat, map.getCenter().lng), map.getCenter().lat, map.getCenter().lng);
     }).addTo(map);
@@ -609,17 +613,15 @@ function initMap2() {
         title: 'Capture image',
     }).addTo(map);
 
-    L.easyButton('<img class="icon" src="img/share.svg" title="Share this map (You need to use Chrome for Android.)"/>', function (btn, map) {
-        shareImage();
-    }).addTo(map);
-
     map.on('moveend', async function (e) {
         document.title = 'mytrack (' + await reverseGeocoding(map.getCenter().lat, map.getCenter().lng) + '付近)';
     });
 
 }
 
-function shareImage() {
+function shareImage(locationName, latitude, longitude) {
+    const gMapURL = encodeURI(`https://www.google.com/maps/search/?query=${latitude},${longitude}`);
+    const message = locationName + ' ' + gMapURL;
     domtoimage.toPng(document.getElementsByClassName('leaflet-pane leaflet-map-pane')[0])
         .then(function (dataUrl) {
             var img = new Image();
@@ -637,7 +639,7 @@ function shareImage() {
                     const image = new File([blob], 'map.png', { type: 'image/png' });
                     if (navigator.canShare && navigator.canShare({ files: [image] })) {
                         navigator.share({
-                            text: 'mytrackで作成した軌跡画像を共有します。',
+                            text: message,
                             url: thisUrl,
                             files: [image]
                         }).then(() => {
@@ -646,7 +648,7 @@ function shareImage() {
                             console.log('共有に失敗しました。', error)
                         })
                     } else {
-                        window.alert("このブラウザは Web Share API に対応していないようです。Chrome for Android をご利用ください。");
+                        window.alert("このブラウザは Web Share API に対応していないようです。対応しているブラウザをご利用ください。");
 
                         var resultDiv = document.getElementById('result');
                         const details = document.createElement('details');
